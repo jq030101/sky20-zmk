@@ -16,8 +16,13 @@
  *   - L1 上 8+Q   -> Left Shift  -> combo，仅第 1 层，80 ms
  *
  * 无法用纯配置实现（详见 README 的能力对照）：
- *   - QMK RGB_RESET / RGB_RESET_CORNER_L/R：ZMK 没有“恢复默认灯光设置”的行为，
- *     这里占位为 &none，可自行改成 RGB_TOG / RGB_ON 等你需要的动作。
+ *   - QMK RGB_RESET / RGB_RESET_CORNER_L/R：ZMK 没有“恢复默认灯光设置”的行为。
+ *     这 5 个位置（仅 L2 最后一行）改成系统功能键，也方便单板用镊子短接行/列脚做测试：
+ *       位置 15（最下一行最左）   -> &sys_reset       软复位
+ *       位置 16（最下一行左二）   -> &out OUT_TOG     切换 USB / 蓝牙输出
+ *       位置 17（最下一行中间）   -> &bt BT_CLR_ALL   清空全部蓝牙绑定并重新广播
+ *       位置 18（最下一行右二）   -> &bt BT_SEL 0     选择蓝牙 profile 0
+ *       位置 19（最下一行最右）   -> &bootloader      重启进入 UF2 bootloader
  *   - layout_rotated 运行时旋转键位：ZMK 不支持动态改矩阵映射。
  *   - 十个 QMK RGB Matrix 灯效：ZMK v0.3 内置只有 SOLID / BREATHE / SPECTRUM / SWIRL 四种。
  *   - get_combo_must_press_in_order：ZMK combo 没有“必须按顺序按下”的选项。
@@ -27,6 +32,8 @@
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/rgb.h>
 #include <dt-bindings/zmk/mouse.h>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/outputs.h>
 
 / {
     keymap {
@@ -54,14 +61,14 @@
             >;
         };
 
-        /* QMK layer 2：灯光控制（最后一行 5 个位置是 QMK 的 RGB_RESET 键，ZMK 无对应） */
+        /* QMK layer 2：灯光控制；最后一行 5 个位置（原 QMK RGB_RESET）改为系统功能键 */
         layer2 {
             display-name = "L2";
             bindings = <
                 &to 0              &rgb_ug RGB_EFR &rgb_ug RGB_EFF &rgb_ug RGB_BRI &rgb_ug RGB_BRD
                 &rgb_ug RGB_SPI    &rgb_ug RGB_HUI &rgb_ug RGB_HUD &rgb_ug RGB_SAI &rgb_ug RGB_SAD
                 &rgb_ug RGB_SPD    &none           &none           &none           &none
-                &none              &none           &none           &none           &none
+                &sys_reset         &out OUT_TOG    &bt BT_CLR_ALL  &bt BT_SEL 0     &bootloader
             >;
         };
     };
