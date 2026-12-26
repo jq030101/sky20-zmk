@@ -1,0 +1,8 @@
+file_format: "1"
+id: sky20
+name: SKY20
+type: shield
+requires: [pro_micro]
+features:
+  - keys
+  - underglow

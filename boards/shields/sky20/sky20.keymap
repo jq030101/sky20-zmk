@@ -1,0 +1,104 @@
+/*
+ * SKY20 键位 —— 按你给的 QMK keymap 逐项翻译成 ZMK v0.3
+ * 4 行 x 5 列，顺序对应原理图 K1..K20（行优先）
+ *
+ * 已实现：
+ *   - TO(0/1/2)                 -> &to 0 / &to 1 / &to 2
+ *   - RM_TOGG                   -> &rgb_ug RGB_TOG
+ *   - RM_PREV / RM_NEXT         -> &rgb_ug RGB_EFR / RGB_EFF
+ *   - RM_VALU / RM_VALD         -> &rgb_ug RGB_BRI / RGB_BRD
+ *   - RM_SPDU / RM_SPDD         -> &rgb_ug RGB_SPI / RGB_SPD
+ *   - RM_HUEU / RM_HUED         -> &rgb_ug RGB_HUI / RGB_HUD
+ *   - RM_SATU / RM_SATD         -> &rgb_ug RGB_SAI / RGB_SAD
+ *   - MS_WHLU / MS_WHLD         -> &msc SCRL_UP / SCRL_DOWN（需 CONFIG_ZMK_POINTING=y）
+ *   - 顶部五键组合切换灯效      -> 一个全局 combo（三个层都是同样五个位置）
+ *   - L1 上 T+ENT -> F          -> combo，仅第 1 层，80 ms
+ *   - L1 上 8+Q   -> Left Shift  -> combo，仅第 1 层，80 ms
+ *
+ * 无法用纯配置实现（详见 README 的能力对照）：
+ *   - QMK RGB_RESET / RGB_RESET_CORNER_L/R：ZMK 没有“恢复默认灯光设置”的行为，
+ *     这里占位为 &none，可自行改成 RGB_TOG / RGB_ON 等你需要的动作。
+ *   - layout_rotated 运行时旋转键位：ZMK 不支持动态改矩阵映射。
+ *   - 十个 QMK RGB Matrix 灯效：ZMK v0.3 内置只有 SOLID / BREATHE / SPECTRUM / SWIRL 四种。
+ *   - get_combo_must_press_in_order：ZMK combo 没有“必须按顺序按下”的选项。
+ */
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/rgb.h>
+#include <dt-bindings/zmk/mouse.h>
+
+/ {
+    keymap {
+        compatible = "zmk,keymap";
+
+        /* QMK layer 0 */
+        base_layer {
+            display-name = "L0";
+            bindings = <
+                &to 1             &rgb_ug RGB_EFR &rgb_ug RGB_BRI &rgb_ug RGB_BRD &kp N1
+                &kp Y             &kp U          &kp I          &kp O          &kp P
+                &kp H             &kp J          &kp K          &kp L          &kp SEMI
+                &kp N             &kp M          &kp COMMA      &kp DOT        &kp SLASH
+            >;
+        };
+
+        /* QMK layer 1 */
+        layer1 {
+            display-name = "L1";
+            bindings = <
+                &to 2             &kp N1         &kp N2         &kp N3          &kp N4
+                &kp N5            &kp N6         &kp N7         &kp N8          &kp T
+                &msc SCRL_UP      &kp W          &msc SCRL_DOWN &kp Q           &kp RET
+                &kp A             &kp S          &kp D          &kp TAB         &kp SPACE
+            >;
+        };
+
+        /* QMK layer 2：灯光控制（最后一行 5 个位置是 QMK 的 RGB_RESET 键，ZMK 无对应） */
+        layer2 {
+            display-name = "L2";
+            bindings = <
+                &to 0              &rgb_ug RGB_EFR &rgb_ug RGB_EFF &rgb_ug RGB_BRI &rgb_ug RGB_BRD
+                &rgb_ug RGB_SPI    &rgb_ug RGB_HUI &rgb_ug RGB_HUD &rgb_ug RGB_SAI &rgb_ug RGB_SAD
+                &rgb_ug RGB_SPD    &none           &none           &none           &none
+                &none              &none           &none           &none           &none
+            >;
+        };
+    };
+
+    combos {
+        compatible = "zmk,combos";
+
+        /*
+         * 顶部五个位置 (K1..K5) 同时按 -> RM_TOGG
+         * QMK 里三层的这一个组合键都是同一组物理位置，所以 ZMK 只写一个全局 combo 即可。
+         * ZMK 默认 COMBO_TERM 是 50ms，这里显式写 <50>。
+         */
+        combo_rgb_toggle {
+            timeout-ms = <50>;
+            key-positions = <0 1 2 3 4>;
+            bindings = <&rgb_ug RGB_TOG>;
+        };
+
+        /* 仅第 1 层：位置 9 (T) + 位置 14 (Enter) -> F，超时 80ms */
+        combo_l1_t_ent {
+            layers = <1>;
+            timeout-ms = <80>;
+            key-positions = <9 14>;
+            bindings = <&kp F>;
+        };
+
+        /* 仅第 1 层：位置 8 (8) + 位置 13 (Q) -> Left Shift，超时 80ms */
+        combo_l1_8_q {
+            layers = <1>;
+            timeout-ms = <80>;
+            key-positions = <8 13>;
+            bindings = <&kp LSHFT>;
+        };
+
+        /*
+         * QMK 的 ROTATE_LAYOUT 组合键（四个角：位置 0,4,15,19）会翻转 layout_rotated。
+         * ZMK 没有运行期改键位映射的能力，这里没有实现。
+         */
+    };
+};

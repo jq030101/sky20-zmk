@@ -1,0 +1,6 @@
+if SHIELD_SKY20
+
+config ZMK_KEYBOARD_NAME
+    default "SKY20"
+
+endif
