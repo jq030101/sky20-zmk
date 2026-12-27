@@ -15,14 +15,13 @@
  *   - L1 上 T+ENT -> F          -> combo，仅第 1 层，80 ms
  *   - L1 上 8+Q   -> Left Shift  -> combo，仅第 1 层，80 ms
  *
- * 无法用纯配置实现（详见 README 的能力对照）：
- *   - QMK RGB_RESET / RGB_RESET_CORNER_L/R：ZMK 没有“恢复默认灯光设置”的行为。
- *     这 5 个位置（仅 L2 最后一行）改成系统功能键，也方便单板用镊子短接行/列脚做测试：
- *       位置 15（最下一行最左）   -> &sys_reset       软复位
- *       位置 16（最下一行左二）   -> &out OUT_TOG     切换 USB / 蓝牙输出
- *       位置 17（最下一行中间）   -> &bt BT_CLR_ALL   清空全部蓝牙绑定并重新广播
- *       位置 18（最下一行右二）   -> &bt BT_SEL 0     选择蓝牙 profile 0
- *       位置 19（最下一行最右）   -> &bootloader      重启进入 UF2 bootloader
+ * 扩展与差异（详见 README）：
+ *   - QMK RGB_RESET：用自定义 C 行为 &rgb_reset 实现（src/behavior_rgb_reset.c），
+ *     放在 L2 最下一行最右（位置 19）。按下后灯效/速度/色相/饱和度/亮度/开关
+ *     全部回到 CONFIG_ZMK_RGB_UNDERGLOW_*_START 的初始值并保存。
+ *   - L2 第三行第 2~5 个位置（位置 11~14）选择蓝牙配置 1~4，用于分别绑定和切换电脑/手机等主机。
+ *   - L2 最下一行（位置 15~19）：软复位 / 输出切换 / 蓝牙配置0 / 清空全部蓝牙绑定 / RGB重置。
+ *     （进入 bootloader 请继续用双击复位。）
  *   - layout_rotated 运行时旋转键位：ZMK 不支持动态改矩阵映射。
  *   - 十个 QMK RGB Matrix 灯效：ZMK v0.3 内置只有 SOLID / BREATHE / SPECTRUM / SWIRL 四种。
  *   - get_combo_must_press_in_order：ZMK combo 没有“必须按顺序按下”的选项。
@@ -67,8 +66,8 @@
             bindings = <
                 &to 0              &rgb_ug RGB_EFR &rgb_ug RGB_EFF &rgb_ug RGB_BRI &rgb_ug RGB_BRD
                 &rgb_ug RGB_SPI    &rgb_ug RGB_HUI &rgb_ug RGB_HUD &rgb_ug RGB_SAI &rgb_ug RGB_SAD
-                &rgb_ug RGB_SPD    &rgb_reset     &rgb_reset     &rgb_reset     &rgb_reset
-                &sys_reset         &out OUT_TOG    &bt BT_CLR_ALL  &bt BT_SEL 0     &bootloader
+                &rgb_ug RGB_SPD    &bt BT_SEL 1    &bt BT_SEL 2    &bt BT_SEL 3    &bt BT_SEL 4
+                &sys_reset         &out OUT_TOG    &bt BT_SEL 0    &bt BT_CLR_ALL  &rgb_reset
             >;
         };
     };
