@@ -1,0 +1,5 @@
+description: Reset RGB underglow to the configured initial state
+
+compatible: "zmk,behavior-rgb-reset"
+
+include: zero_param.yaml
