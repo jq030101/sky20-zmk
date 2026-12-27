@@ -22,6 +22,18 @@
         zmk,physical-layout = &physical_layout0;
     };
 
+    /*
+     * SKY20 自定义行为 &rgb_reset：
+     * 由 src/behavior_rgb_reset.c 实现，把 RGB underglow 恢复到
+     * CONFIG_ZMK_RGB_UNDERGLOW_*_START 配置的初始状态。
+     */
+    behaviors {
+        rgb_reset: rgb_reset {
+            compatible = "zmk,behavior-rgb-reset";
+            #binding-cells = <0>;
+        };
+    };
+
     kscan0: kscan0 {
         compatible = "zmk,kscan-gpio-matrix";
         /* 列驱动高电平 -> 开关 -> 二极管(阳极->阴极) -> 行线，故为 col2row */
