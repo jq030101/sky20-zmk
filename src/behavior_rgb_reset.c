@@ -3,7 +3,7 @@
  *
  * Restores the RGB underglow state to the values configured by the
  * CONFIG_ZMK_RGB_UNDERGLOW_*_START Kconfig options:
- *   - turns the underglow on
+ *   - always turns the underglow on (even though ON_START is n for fast boot)
  *   - effect  = CONFIG_ZMK_RGB_UNDERGLOW_EFF_START  (1 = Breathe for SKY20)
  *   - hue     = CONFIG_ZMK_RGB_UNDERGLOW_HUE_START  (0)
  *   - sat     = CONFIG_ZMK_RGB_UNDERGLOW_SAT_START  (100)
@@ -61,12 +61,12 @@ static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
         LOG_ERR("rgb_reset: set_hsb failed (%d)", err);
     }
 
-    /* 4. Turn the underglow on and restart the animation from step 0. */
-    if (IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_ON_START)) {
-        err = zmk_rgb_underglow_on();
-    } else {
-        err = zmk_rgb_underglow_off();
-    }
+    /*
+     * 4. Always turn the underglow on and restart the animation from step 0.
+     * CONFIG_ZMK_RGB_UNDERGLOW_ON_START is intentionally n (fast boot without a
+     * default-colour flash), so the reset behavior must enable it explicitly.
+     */
+    err = zmk_rgb_underglow_on();
     if (err) {
         LOG_ERR("rgb_reset: on/off failed (%d)", err);
     }
